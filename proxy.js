@@ -10,6 +10,7 @@ import {
   landingLabelFromPath,
   landingSiteOrigin,
 } from "@/lib/landingHost.mjs";
+import { NO_TRACKING_HEADER } from "@/lib/trackingSnippets.mjs";
 
 const SINGLE_VALUE_HEADERS = [
   "origin",
@@ -84,6 +85,9 @@ export async function proxy(request) {
 
   // Incoming internal landing header par trust mat karo.
   headers.delete(LANDING_HEADER);
+  // CMS draft preview par tracking codes nahi chalne chahiye (app/layout.js yeh header padhta hai).
+  headers.delete(NO_TRACKING_HEADER);
+  if (pathname === "/cms-preview" || pathname.startsWith("/cms-preview/")) headers.set(NO_TRACKING_HEADER, "1");
 
   // Reverse proxy ke through original public host identify karo.
   const host = (
